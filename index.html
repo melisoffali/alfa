@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alfa Dispatch — Диспетчерские услуги для грузоперевозок в США</title>
+<style>
+    :root {
+        /* 60% base */
+        --bg: #ffffff;
+        --bg-alt: #f8fafc;
+        --bg-tint: #fff5f8;
+        /* 30% dark */
+        --dark: #0F172A;
+        --dark-2: #1e293b;
+        --ink: #0F172A;
+        --ink-2: #334155;
+        --muted: #64748b;
+        --muted-2: #94a3b8;
+        /* 10% pink accent */
+        --pink: #FF005C;
+        --pink-dark: #CC004A;
+        --pink-soft: rgba(255, 0, 92, 0.08);
+        --pink-soft-2: rgba(255, 0, 92, 0.15);
+        --border: #e2e8f0;
+        --border-soft: #f1f5f9;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 17px; line-height: 1.7; color: var(--ink); background: var(--bg);
+        -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    }
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+    /* ---------- Header ---------- */
+    header {
+        background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px); color: var(--ink);
+        padding: 18px 0; position: sticky; top: 0; z-index: 100;
+        border-bottom: 1px solid var(--border-soft);
+    }
+    .nav { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo-mark { width: 34px; height: 34px; flex-shrink: 0; display: block; }
+    .logo-text { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: var(--pink); line-height: 1; }
+    .logo-text .logo-light { color: var(--ink); font-weight: 700; }
+    .nav-menu { display: flex; gap: 30px; list-style: none; }
+    .nav-menu a { color: var(--ink-2); text-decoration: none; font-size: 15px; font-weight: 500; transition: color 0.2s; }
+    .nav-menu a:hover { color: var(--pink); }
+    .lang-switcher { display: flex; gap: 4px; font-size: 13px; font-weight: 600; }
+    .lang-switcher span { cursor: pointer; padding: 6px 10px; border-radius: 6px; color: var(--muted); transition: all 0.2s; }
+    .lang-switcher span.active { background: var(--pink); color: #fff; }
+    .lang-switcher span:not(.active):hover { color: var(--pink); background: var(--pink-soft); }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+        display: inline-block; padding: 14px 30px; color: #fff;
+        background: var(--pink);
+        text-decoration: none; border-radius: 999px; font-weight: 600; font-size: 15px;
+        border: none; cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+        box-shadow: 0 8px 20px rgba(255, 0, 92, 0.25);
+    }
+    .btn:hover { background: var(--pink-dark); transform: translateY(-2px); box-shadow: 0 12px 28px rgba(255, 0, 92, 0.35); }
+    .btn-ghost {
+        background: #fff; color: var(--ink); border: 1px solid var(--border);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .btn-ghost:hover { background: var(--bg-tint); color: var(--pink); border-color: var(--pink); box-shadow: 0 4px 14px rgba(255, 0, 92, 0.15); }
+
+    /* ---------- Globe track ---------- */
+    .globe-track-wrap { background: var(--bg); position: relative; }
+    .globe-track { display: grid; grid-template-columns: 1fr 320px; gap: 80px; align-items: start; }
+    .track-main { min-width: 0; }
+    .track-aside { position: relative; height: 100%; }
+    .sticky-globe { position: sticky; top: 100px; width: 100%; }
+    .globe-frame {
+        position: relative; aspect-ratio: 9 / 16; width: 100%;
+        max-height: 580px; border-radius: 28px; overflow: hidden;
+        background: var(--bg-tint);
+        border: 1px solid var(--border);
+        box-shadow:
+            0 30px 60px -20px rgba(15, 23, 42, 0.15),
+            0 10px 24px -10px rgba(15, 23, 42, 0.08);
+    }
+    #globe { display: block; width: 100%; height: 100%; }
+
+    /* ---------- Hero ---------- */
+    .hero { padding: 110px 0 70px; }
+    .hero h1 {
+        font-size: 46px; line-height: 1.1; margin-bottom: 22px;
+        font-weight: 800; letter-spacing: -0.025em; color: var(--ink);
+    }
+    .hero h1 .accent { color: var(--pink); }
+    .hero-subtitle { font-size: 19px; line-height: 1.6; margin-bottom: 36px; color: var(--ink-2); max-width: 560px; }
+    .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    /* Metrics */
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 60px; }
+    .metric {
+        text-align: center; padding: 24px 16px;
+        background: #fff; border: 1px solid var(--border-soft); border-radius: 16px;
+        transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    }
+    .metric:hover {
+        transform: translateY(-4px); border-color: var(--pink);
+        box-shadow: 0 16px 32px -12px rgba(255, 0, 92, 0.18);
+    }
+    .metric-value {
+        font-size: 40px; font-weight: 800; letter-spacing: -0.03em;
+        color: var(--pink); margin-bottom: 4px; line-height: 1;
+    }
+    .metric-label { font-size: 13px; color: var(--muted); font-weight: 500; }
+
+    /* ---------- Sections ---------- */
+    section { padding: 90px 0; }
+    .section-title {
+        font-size: 44px; font-weight: 800; letter-spacing: -0.025em;
+        margin-bottom: 18px; text-align: center; line-height: 1.15; color: var(--ink);
+    }
+    .section-title .accent { color: var(--pink); }
+    .section-subtitle {
+        font-size: 18px; color: var(--ink-2); text-align: center;
+        margin-bottom: 60px; max-width: 680px; margin-left: auto; margin-right: auto; line-height: 1.6;
+    }
+
+    /* Inside globe-track, left-align */
+    .track-main .section-title, .track-main .section-subtitle { text-align: left; margin-left: 0; }
+    .track-main section { padding: 70px 0; }
+    .track-main section:first-child { padding-top: 0; }
+
+    /* About */
+    .about p { font-size: 19px; line-height: 1.75; color: var(--ink-2); max-width: 640px; }
+
+    /* Services */
+    .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+    .service-card {
+        padding: 32px 24px; background: #fff; border: 1px solid var(--border-soft);
+        border-radius: 18px;
+        transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s, border-color 0.35s;
+        position: relative; overflow: hidden;
+    }
+    .service-card::before {
+        content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+        background: var(--pink);
+        transform: scaleX(0); transform-origin: left;
+        transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .service-card:hover {
+        transform: translateY(-6px); border-color: var(--border);
+        box-shadow: 0 24px 48px -16px rgba(15, 23, 42, 0.12);
+    }
+    .service-card:hover::before { transform: scaleX(1); }
+    .service-icon {
+        width: 52px; height: 52px;
+        background: var(--pink-soft);
+        color: var(--pink); border-radius: 14px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 24px; margin-bottom: 18px; transition: transform 0.3s;
+    }
+    .service-card:hover .service-icon { transform: scale(1.08) rotate(-4deg); }
+    .service-card h3 { font-size: 19px; font-weight: 700; margin-bottom: 8px; color: var(--ink); }
+    .service-card p { color: var(--ink-2); font-size: 15px; line-height: 1.6; }
+
+    /* Comparison */
+    .comparison { background: var(--bg-alt); }
+    .comparison-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; max-width: 1000px; margin: 0 auto; }
+    .comparison-card { padding: 36px; border-radius: 20px; background: #fff; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05); }
+    .comparison-card.bad { border-top: 4px solid var(--ink); }
+    .comparison-card.good { border-top: 4px solid var(--pink); }
+    .comparison-card h3 { margin-bottom: 20px; font-size: 22px; font-weight: 700; }
+    .comparison-card ul { list-style: none; }
+    .comparison-card li { padding: 12px 0 12px 34px; border-bottom: 1px solid var(--border-soft); position: relative; font-size: 15.5px; color: var(--ink-2); }
+    .comparison-card li:last-child { border-bottom: none; }
+    .comparison-card.bad li::before {
+        content: "✕"; position: absolute; left: 4px; top: 12px; color: var(--ink);
+        font-weight: 700; font-size: 13px;
+        width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+        background: var(--bg-alt); border-radius: 50%;
+    }
+    .comparison-card.good li::before {
+        content: "✓"; position: absolute; left: 4px; top: 12px; color: #fff;
+        font-weight: 700; font-size: 13px;
+        width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+        background: var(--pink); border-radius: 50%;
+    }
+
+    /* Process (carousel) */
+    .process-wrap {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+        align-items: stretch; margin-top: 30px; min-height: 520px; position: relative;
+    }
+    .process-stage { position: relative; z-index: 1; min-height: 520px; overflow: visible; }
+    .process-step {
+        position: absolute; inset: 0;
+        display: flex; flex-direction: column; justify-content: center;
+        transform: translateX(calc(100% + 60px));
+        opacity: 0; pointer-events: none;
+        transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.6s ease;
+        padding-right: 20px;
+    }
+    .process-step.active { transform: translateX(0); opacity: 1; pointer-events: auto; }
+    .process-step.leaving { transform: translateX(calc(-100% - 40px)); opacity: 0; pointer-events: none; }
+    .process-num {
+        font-size: 88px; font-weight: 800; line-height: 1;
+        color: var(--pink);
+        letter-spacing: -0.04em; margin-bottom: 20px;
+    }
+    .process-step h3 {
+        font-size: 40px; font-weight: 800; color: var(--ink);
+        letter-spacing: -0.025em; line-height: 1.15; margin-bottom: 18px;
+    }
+    .process-step p { font-size: 18px; line-height: 1.7; color: var(--ink-2); max-width: 480px; }
+    .process-photo {
+        position: relative; z-index: 2;
+        border-radius: 28px; overflow: hidden;
+        background: var(--dark);
+        box-shadow: 0 30px 70px -24px rgba(15, 23, 42, 0.4),
+                    0 12px 28px -10px rgba(15, 23, 42, 0.18);
+        min-height: 520px;
+    }
+    .process-photo img {
+        position: absolute; inset: 0;
+        width: 100%; height: 100%; object-fit: cover; display: block; z-index: 2;
+    }
+    .process-photo .truck-svg {
+        position: absolute; inset: 0;
+        width: 100%; height: 100%; z-index: 1;
+        display: block;
+    }
+    .process-nav {
+        display: flex; align-items: center; justify-content: center;
+        gap: 16px; margin-top: 48px;
+    }
+    .process-arrow {
+        width: 48px; height: 48px; border-radius: 50%;
+        background: #fff; border: 1px solid var(--border);
+        color: var(--ink); font-size: 18px; font-weight: 600;
+        cursor: pointer; display: flex; align-items: center; justify-content: center;
+        transition: all 0.25s;
+    }
+    .process-arrow:hover {
+        background: var(--pink); color: #fff;
+        border-color: var(--pink); transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(255, 0, 92, 0.3);
+    }
+    .process-dots { display: flex; gap: 10px; }
+    .process-dots .dot {
+        width: 42px; height: 42px; border-radius: 50%;
+        background: #fff; border: 1px solid var(--border);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 12px; font-weight: 700; color: var(--muted);
+        cursor: pointer; transition: all 0.25s;
+    }
+    .process-dots .dot:hover { border-color: var(--pink); color: var(--pink); }
+    .process-dots .dot.active {
+        background: var(--pink); color: #fff; border-color: var(--pink);
+        transform: scale(1.08);
+        box-shadow: 0 8px 20px rgba(255, 0, 92, 0.3);
+    }
+    .process-progress {
+        width: 100%; max-width: 400px; height: 3px; margin: 28px auto 0;
+        background: var(--border-soft); border-radius: 3px; overflow: hidden;
+    }
+    .process-progress-bar {
+        height: 100%; width: 20%;
+        background: var(--pink); border-radius: 3px;
+        transition: width 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    /* Stats */
+    .stats { background: var(--dark); color: #fff; }
+    .stats .section-title { color: #fff; }
+    .stats .section-subtitle { color: rgba(255, 255, 255, 0.75); }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; }
+    .stat-item { text-align: center; padding: 16px; }
+    .stat-value {
+        font-size: 64px; font-weight: 800; letter-spacing: -0.03em;
+        color: var(--pink); margin-bottom: 10px; line-height: 1;
+    }
+    .stat-label { font-size: 15px; color: rgba(255, 255, 255, 0.85); font-weight: 500; }
+
+    /* Testimonials */
+    .testimonials { background: var(--bg); }
+    .reviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 26px; }
+    .review {
+        background: #fff; padding: 32px; border-radius: 18px;
+        border: 1px solid var(--border-soft);
+        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+        transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+    }
+    .review:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 24px 48px -16px rgba(15, 23, 42, 0.12);
+        border-color: var(--border);
+    }
+    .stars { color: var(--pink); margin-bottom: 14px; font-size: 17px; letter-spacing: 2px; }
+    .review-text { color: var(--ink); margin-bottom: 18px; font-size: 16px; line-height: 1.7; font-style: italic; }
+    .review-author { font-weight: 700; color: var(--ink); font-size: 15px; }
+    .review-role { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Team */
+    .team { background: var(--bg-alt); }
+    .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+    .team-card {
+        text-align: center; padding: 38px 24px; background: #fff;
+        border: 1px solid var(--border-soft); border-radius: 18px;
+        transition: transform 0.35s, border-color 0.35s, box-shadow 0.35s;
+    }
+    .team-card:hover {
+        transform: translateY(-6px); border-color: var(--pink);
+        box-shadow: 0 24px 48px -16px rgba(255, 0, 92, 0.2);
+    }
+    .team-card h3 { color: var(--pink); margin-bottom: 12px; font-size: 20px; font-weight: 700; }
+    .team-card p { font-size: 14.5px; color: var(--ink-2); line-height: 1.6; }
+
+    /* FAQ */
+    .faq { background: var(--bg); }
+    .faq-list { max-width: 820px; margin: 0 auto; }
+    .faq-item {
+        background: #fff; border-radius: 14px; margin-bottom: 12px; overflow: hidden;
+        border: 1px solid var(--border-soft);
+        transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .faq-item:hover { border-color: var(--border); }
+    .faq-item.open { border-color: var(--pink); box-shadow: 0 12px 28px -8px rgba(255, 0, 92, 0.14); }
+    .faq-question {
+        padding: 22px 26px; font-weight: 600; font-size: 16.5px; cursor: pointer;
+        display: flex; justify-content: space-between; align-items: center;
+        gap: 20px; color: var(--ink);
+    }
+    .faq-answer {
+        max-height: 0; overflow: hidden; padding: 0 26px;
+        color: var(--ink-2); font-size: 15.5px; line-height: 1.7;
+        transition: max-height 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), padding 0.3s;
+    }
+    .faq-item.open .faq-answer { max-height: 300px; padding: 0 26px 22px; }
+    .faq-toggle {
+        font-size: 26px; color: var(--pink); line-height: 1;
+        transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); flex-shrink: 0;
+    }
+    .faq-item.open .faq-toggle { transform: rotate(45deg); }
+
+    /* Contact */
+    .contact { background: var(--dark); color: #fff; }
+    .contact .section-title { color: #fff; }
+    .contact .section-subtitle { color: rgba(255, 255, 255, 0.75); }
+    .contact-wrap {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 56px;
+        max-width: 1040px; margin: 0 auto; align-items: center;
+    }
+    .contact-info h3 { margin-bottom: 24px; color: var(--pink); font-size: 22px; font-weight: 700; }
+    .contact-info p { margin-bottom: 16px; color: rgba(255, 255, 255, 0.85); font-size: 16px; line-height: 1.6; }
+    .contact-info strong { color: #fff; font-weight: 600; }
+    .contact-form {
+        background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 36px; border-radius: 20px; backdrop-filter: blur(10px);
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group input, .form-group select, .form-group textarea {
+        width: 100%; padding: 14px 18px;
+        border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 10px;
+        background: rgba(255, 255, 255, 0.06); color: #fff;
+        font-size: 15px; font-family: inherit;
+        transition: border-color 0.2s, background 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+        outline: none; border-color: var(--pink);
+        background: rgba(255, 255, 255, 0.09);
+        box-shadow: 0 0 0 4px rgba(255, 0, 92, 0.15);
+    }
+    .form-group input::placeholder, .form-group textarea::placeholder { color: rgba(255, 255, 255, 0.4); }
+    .form-group select option { background: var(--dark); color: #fff; }
+    .form-group textarea { min-height: 110px; resize: vertical; }
+    .contact-form .btn { width: 100%; }
+
+    /* Burst */
+    .burst-section { padding: 0; background: var(--bg); position: relative; overflow: hidden; }
+    .burst-wrap { position: relative; height: 420px; background: var(--bg); }
+    #burst { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+
+    /* Footer */
+    footer { background: var(--bg); border-top: 1px solid var(--border-soft); color: var(--muted); padding: 32px 0; text-align: center; font-size: 14px; }
+
+    /* Reveal */
+    .reveal { opacity: 0; transform: translateY(36px); transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-left { transform: translateX(-40px); } .reveal-left.visible { transform: translateX(0); }
+    .reveal-right { transform: translateX(40px); } .reveal-right.visible { transform: translateX(0); }
+    .reveal-scale { transform: scale(0.92); } .reveal-scale.visible { transform: scale(1); }
+    .reveal-delay-1 { transition-delay: 0.08s; }
+    .reveal-delay-2 { transition-delay: 0.16s; }
+    .reveal-delay-3 { transition-delay: 0.24s; }
+    .reveal-delay-4 { transition-delay: 0.32s; }
+
+    @media (prefers-reduced-motion: reduce) { .reveal, .reveal-left, .reveal-right, .reveal-scale { opacity: 1; transform: none; transition: none; } }
+
+    @media (max-width: 960px) {
+        .globe-track { grid-template-columns: 1fr; gap: 0; }
+        .track-aside { display: none; }
+        .hero h1 { font-size: 42px; }
+        .metrics { grid-template-columns: repeat(2, 1fr); }
+        .track-main .section-title, .track-main .section-subtitle { text-align: center; }
+        .comparison-grid, .contact-wrap { grid-template-columns: 1fr; gap: 24px; }
+        .section-title { font-size: 34px; }
+        section { padding: 70px 0; }
+        .stat-value { font-size: 48px; }
+        .process-wrap { grid-template-columns: 1fr; min-height: auto; gap: 28px; }
+        .process-stage { min-height: 280px; }
+        .process-photo { min-height: 280px; }
+        .process-step h3 { font-size: 30px; }
+        .process-num { font-size: 64px; margin-bottom: 14px; }
+        .process-step p { font-size: 16px; }
+    }
+    @media (max-width: 600px) {
+        .nav-menu { display: none; }
+        .hero h1 { font-size: 34px; }
+        .hero-subtitle { font-size: 17px; }
+        .section-title { font-size: 28px; }
+        .section-subtitle { font-size: 16px; margin-bottom: 44px; }
+        .burst-wrap { height: 320px; }
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <div class="container nav">
+        <div class="logo">
+            <svg class="logo-mark" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                <rect width="40" height="40" rx="10" fill="#FF005C"/>
+                <path d="M11 30 L20 10 L29 30 M15 23 L25 23" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="logo-text">Alfa<span class="logo-light"> Dispatch</span></span>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="#about" data-i18n="nav.about">О нас</a></li>
+            <li><a href="#services" data-i18n="nav.services">Услуги</a></li>
+            <li><a href="#process" data-i18n="nav.process">Как работаем</a></li>
+            <li><a href="#team" data-i18n="nav.team">Команда</a></li>
+            <li><a href="#faq" data-i18n="nav.faq">FAQ</a></li>
+            <li><a href="#contact" data-i18n="nav.contact">Контакты</a></li>
+        </ul>
+        <div class="lang-switcher">
+            <span class="active" data-lang="ru">RU</span><span data-lang="en">EN</span><span data-lang="kg">KG</span><span data-lang="uz">UZ</span>
+        </div>
+    </div>
+</header>
+
+<div class="globe-track-wrap">
+    <div class="container globe-track">
+        <div class="track-main">
+            <section class="hero">
+                <h1 class="reveal" data-i18n="hero.h1">Диспетчерские услуги <span class="accent">нового уровня</span> для грузоперевозок в США</h1>
+                <p class="hero-subtitle reveal reveal-delay-1" data-i18n="hero.sub">
+                    Полное управление автопарком: поиск выгодных грузов, переговоры с брокерами,
+                    ELD и safety-compliance. Увеличиваем доход владельцев траков до 30%.
+                </p>
+                <div class="hero-cta reveal reveal-delay-2">
+                    <a href="#contact" class="btn" data-i18n="btn.consult">Получить консультацию</a>
+                    <a href="#services" class="btn btn-ghost" data-i18n="btn.services">Наши услуги</a>
+                </div>
+                <div class="metrics">
+                    <div class="metric reveal reveal-scale"><div class="metric-value">100+</div><div class="metric-label" data-i18n="metric1">активных траков</div></div>
+                    <div class="metric reveal reveal-scale reveal-delay-1"><div class="metric-value">1000+</div><div class="metric-label" data-i18n="metric2">доставленных грузов</div></div>
+                    <div class="metric reveal reveal-scale reveal-delay-2"><div class="metric-value">95%</div><div class="metric-label" data-i18n="metric3">доставок вовремя</div></div>
+                    <div class="metric reveal reveal-scale reveal-delay-3"><div class="metric-value">24/7</div><div class="metric-label" data-i18n="metric4">поддержка</div></div>
+                </div>
+            </section>
+
+            <section class="about" id="about">
+                <h2 class="section-title reveal" data-i18n="about.title">О нас</h2>
+                <p class="reveal reveal-delay-1" data-i18n="about.p1">
+                    Alfa Dispatch — это не просто диспетчерская служба, а комплексный операционный партнёр
+                    для owner-operators и автопарков. Мы берём на себя всю рутину: поиск высокооплачиваемых
+                    грузов, переговоры с брокерами, ELD-compliance и контроль безопасности.
+                </p>
+                <p class="reveal reveal-delay-2" style="margin-top: 16px;" data-i18n="about.p2">
+                    Вы фокусируетесь на дороге — мы на вашем бизнесе. За 2 года работы помогли 100+ водителям
+                    увеличить доход на 20–30% и выстроить стабильный поток рейсов без простоев.
+                </p>
+            </section>
+
+            <section id="services">
+                <h2 class="section-title reveal" data-i18n="services.title">Наши услуги</h2>
+                <p class="section-subtitle reveal reveal-delay-1" style="margin-bottom: 40px;" data-i18n="services.sub">Полный цикл диспетчерского сопровождения и управления автопарком.</p>
+                <div class="services-grid">
+                    <div class="service-card reveal"><div class="service-icon">📋</div><h3 data-i18n="srv1.t">Диспетчеризация</h3><p data-i18n="srv1.p">Поиск высокооплачиваемых грузов и построение эффективных маршрутов.</p></div>
+                    <div class="service-card reveal reveal-delay-1"><div class="service-icon">📡</div><h3 data-i18n="srv2.t">Трекинг и брокеры</h3><p data-i18n="srv2.p">Отслеживание рейсов и коммуникация с брокерами от вашего имени.</p></div>
+                    <div class="service-card reveal reveal-delay-2"><div class="service-icon">⏱️</div><h3 data-i18n="srv3.t">ELD Compliance</h3><p data-i18n="srv3.p">Ведение логов, контроль HOS и предотвращение нарушений DOT.</p></div>
+                    <div class="service-card reveal reveal-delay-3"><div class="service-icon">🛡️</div><h3 data-i18n="srv4.t">Safety</h3><p data-i18n="srv4.p">Контроль безопасности, работа с FMCSA и сопровождение аудитов.</p></div>
+                </div>
+            </section>
+        </div>
+
+        <aside class="track-aside">
+            <div class="sticky-globe">
+                <div class="globe-frame">
+                    <canvas id="globe"></canvas>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<section class="comparison">
+    <div class="container">
+        <h2 class="section-title reveal" data-i18n="cmp.title">Почему с нами <span class="accent">выгоднее</span></h2>
+        <p class="section-subtitle reveal reveal-delay-1" data-i18n="cmp.sub">Сравните работу самостоятельно и с Alfa Dispatch.</p>
+        <div class="comparison-grid">
+            <div class="comparison-card bad reveal reveal-left">
+                <h3 data-i18n="cmp.bad.t">Без диспетчера</h3>
+                <ul>
+                    <li data-i18n="cmp.bad.1">Часы в поиске грузов вместо заработка</li>
+                    <li data-i18n="cmp.bad.2">Низкий rate из-за слабой переговорной позиции</li>
+                    <li data-i18n="cmp.bad.3">Простои между рейсами</li>
+                    <li data-i18n="cmp.bad.4">Риски нарушений HOS и ELD</li>
+                    <li data-i18n="cmp.bad.5">Бумажная работа и штрафы</li>
+                </ul>
+            </div>
+            <div class="comparison-card good reveal reveal-right">
+                <h3 data-i18n="cmp.good.t">С Alfa Dispatch</h3>
+                <ul>
+                    <li data-i18n="cmp.good.1">Рост дохода до 30%</li>
+                    <li data-i18n="cmp.good.2">Минимум простоев — всегда есть следующий груз</li>
+                    <li data-i18n="cmp.good.3">Опытные переговорщики с брокерами</li>
+                    <li data-i18n="cmp.good.4">Полный ELD- и safety-контроль</li>
+                    <li data-i18n="cmp.good.5">24/7 поддержка в дороге</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="process">
+    <div class="container">
+        <h2 class="section-title reveal" data-i18n="proc.title">Как мы <span class="accent">работаем</span></h2>
+        <p class="section-subtitle reveal reveal-delay-1" data-i18n="proc.sub">Пять шагов до вашего первого груза. Переключайте стрелками или точками.</p>
+        <div class="process-wrap reveal">
+            <div class="process-stage">
+                <div class="process-step active" data-step="0">
+                    <div class="process-num">01</div>
+                    <h3 data-i18n="proc.s1.t">Консультация</h3>
+                    <p data-i18n="proc.s1.p">Обсуждаем ваш трак, опыт и цели по доходу. Показываем, как именно мы можем увеличить вашу выручку и за какой срок.</p>
+                </div>
+                <div class="process-step" data-step="1">
+                    <div class="process-num">02</div>
+                    <h3 data-i18n="proc.s2.t">Договор</h3>
+                    <p data-i18n="proc.s2.p">Подписываем соглашение на выбранном тарифе и собираем документы: MC, DOT, COI, W-9. Всё оформляем удалённо за один день.</p>
+                </div>
+                <div class="process-step" data-step="2">
+                    <div class="process-num">03</div>
+                    <h3 data-i18n="proc.s3.t">Настройка</h3>
+                    <p data-i18n="proc.s3.p">Подключаем ELD, настраиваем связь с брокерами и открываем доступ к load boards и прямым контрактам под ваш регион.</p>
+                </div>
+                <div class="process-step" data-step="3">
+                    <div class="process-num">04</div>
+                    <h3 data-i18n="proc.s4.t">Поиск груза</h3>
+                    <p data-i18n="proc.s4.p">Находим выгодный рейс под ваш трак и маршрут. Ведём переговоры с брокерами и выбиваем максимальную ставку.</p>
+                </div>
+                <div class="process-step" data-step="4">
+                    <div class="process-num">05</div>
+                    <h3 data-i18n="proc.s5.t">Закрытие сделки</h3>
+                    <p data-i18n="proc.s5.p">Сопровождаем от погрузки до выгрузки и финальной оплаты. Решаем любые вопросы с брокером — вы просто ведёте машину.</p>
+                </div>
+            </div>
+            <div class="process-photo">
+                <svg class="truck-svg" viewBox="0 0 400 700" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                    <rect width="400" height="700" fill="#0F172A"/>
+                    <!-- Highway lines -->
+                    <g opacity="0.15">
+                        <line x1="40" y1="0" x2="40" y2="700" stroke="#ffffff" stroke-width="1"/>
+                        <line x1="120" y1="0" x2="120" y2="700" stroke="#ffffff" stroke-width="1"/>
+                        <line x1="280" y1="0" x2="280" y2="700" stroke="#ffffff" stroke-width="1"/>
+                        <line x1="360" y1="0" x2="360" y2="700" stroke="#ffffff" stroke-width="1"/>
+                    </g>
+                    <g opacity="0.3">
+                        <rect x="198" y="40" width="4" height="40" fill="#FF005C"/>
+                        <rect x="198" y="140" width="4" height="40" fill="#FF005C"/>
+                        <rect x="198" y="240" width="4" height="40" fill="#FF005C"/>
+                        <rect x="198" y="340" width="4" height="40" fill="#FF005C"/>
+                        <rect x="198" y="440" width="4" height="40" fill="#FF005C"/>
+                        <rect x="198" y="540" width="4" height="40" fill="#FF005C"/>
+                        <rect x="198" y="640" width="4" height="40" fill="#FF005C"/>
+                    </g>
+                    <!-- Ground shadow -->
+                    <ellipse cx="200" cy="560" rx="140" ry="14" fill="#000" opacity="0.35"/>
+                    <!-- Truck (centered lower) -->
+                    <g transform="translate(80 220)">
+                        <!-- Trailer -->
+                        <rect x="30" y="50" width="220" height="260" rx="8" fill="#ffffff"/>
+                        <rect x="30" y="50" width="220" height="260" rx="8" fill="none" stroke="#0F172A" stroke-width="3"/>
+                        <!-- Trailer accent stripe -->
+                        <rect x="30" y="95" width="220" height="22" fill="#FF005C"/>
+                        <!-- Trailer doors lines -->
+                        <line x1="140" y1="50" x2="140" y2="310" stroke="#0F172A" stroke-width="2" opacity="0.3"/>
+                        <!-- Company text -->
+                        <text x="140" y="185" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="32" fill="#0F172A" letter-spacing="-1">ALFA</text>
+                        <text x="140" y="215" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="16" fill="#FF005C" letter-spacing="3">DISPATCH</text>
+                        <!-- Cab on top -->
+                        <rect x="50" y="310" width="180" height="60" rx="4" fill="#ffffff" stroke="#0F172A" stroke-width="3"/>
+                        <!-- Wheels -->
+                        <g>
+                            <circle cx="70" cy="320" r="16" fill="#0F172A"/>
+                            <circle cx="70" cy="320" r="6" fill="#ffffff"/>
+                            <circle cx="120" cy="320" r="16" fill="#0F172A"/>
+                            <circle cx="120" cy="320" r="6" fill="#ffffff"/>
+                            <circle cx="160" cy="320" r="16" fill="#0F172A"/>
+                            <circle cx="160" cy="320" r="6" fill="#ffffff"/>
+                            <circle cx="210" cy="320" r="16" fill="#0F172A"/>
+                            <circle cx="210" cy="320" r="6" fill="#ffffff"/>
+                        </g>
+                    </g>
+                </svg>
+                <img src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=900&q=85" alt="Трак на трассе" onerror="this.remove()">
+            </div>
+        </div>
+        <div class="process-nav reveal">
+            <button class="process-arrow prev" aria-label="Предыдущий шаг">←</button>
+            <div class="process-dots">
+                <span class="dot active" data-step="0">01</span>
+                <span class="dot" data-step="1">02</span>
+                <span class="dot" data-step="2">03</span>
+                <span class="dot" data-step="3">04</span>
+                <span class="dot" data-step="4">05</span>
+            </div>
+            <button class="process-arrow next" aria-label="Следующий шаг">→</button>
+        </div>
+        <div class="process-progress reveal"><div class="process-progress-bar"></div></div>
+    </div>
+</section>
+
+<section class="stats">
+    <div class="container">
+        <h2 class="section-title reveal" data-i18n="stats.title">В цифрах</h2>
+        <p class="section-subtitle reveal reveal-delay-1" data-i18n="stats.sub">Результаты, которые получают наши клиенты.</p>
+        <div class="stats-grid">
+            <div class="stat-item reveal"><div class="stat-value">12M+</div><div class="stat-label" data-i18n="stat1">миль пройдено в 2025</div></div>
+            <div class="stat-item reveal reveal-delay-1"><div class="stat-value">3500+</div><div class="stat-label" data-i18n="stat2">успешных рейсов</div></div>
+            <div class="stat-item reveal reveal-delay-2"><div class="stat-value">48</div><div class="stat-label" data-i18n="stat3">штатов покрытия</div></div>
+            <div class="stat-item reveal reveal-delay-3"><div class="stat-value">30%</div><div class="stat-label" data-i18n="stat4">средний рост дохода</div></div>
+        </div>
+    </div>
+</section>
+
+<section class="testimonials">
+    <div class="container">
+        <h2 class="section-title reveal" data-i18n="reviews.title">Отзывы <span class="accent">клиентов</span></h2>
+        <p class="section-subtitle reveal reveal-delay-1" data-i18n="reviews.sub">Что говорят водители и владельцы автопарков.</p>
+        <div class="reviews">
+            <div class="review reveal">
+                <div class="stars">★★★★★</div>
+                <p class="review-text" data-i18n="rev1.t">«За три месяца с Alfa Dispatch доход вырос примерно на 25%. Больше не трачу вечера на поиск грузов.»</p>
+                <div class="review-author">Руслан Т.</div>
+                <div class="review-role" data-i18n="rev1.r">Owner-operator, Chicago</div>
+            </div>
+            <div class="review reveal reveal-delay-1">
+                <div class="stars">★★★★★</div>
+                <p class="review-text" data-i18n="rev2.t">«Команда безопасности спасла от серьёзного штрафа при проверке DOT. Стоит каждого цента.»</p>
+                <div class="review-author">Михаил К.</div>
+                <div class="review-role" data-i18n="rev2.r">Fleet manager, 12 траков</div>
+            </div>
+            <div class="review reveal reveal-delay-2">
+                <div class="stars">★★★★★</div>
+                <p class="review-text" data-i18n="rev3.t">«Общение на русском, реакция в течение минут. Реально 24/7 — проверено в 3 ночи посреди Техаса.»</p>
+                <div class="review-author">Азамат С.</div>
+                <div class="review-role" data-i18n="rev3.r">Owner-operator, Dallas</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="team" id="team">
+    <div class="container">
+        <h2 class="section-title reveal" data-i18n="team.title">Наша <span class="accent">команда</span></h2>
+        <p class="section-subtitle reveal reveal-delay-1" data-i18n="team.sub">Четыре специализированных отдела под вашу задачу.</p>
+        <div class="team-grid">
+            <div class="team-card reveal"><h3>Dispatch</h3><p data-i18n="team.1.p">Поиск грузов, переговоры с брокерами, планирование маршрутов.</p></div>
+            <div class="team-card reveal reveal-delay-1"><h3>Updates</h3><p data-i18n="team.2.p">Трекинг рейсов и коммуникация с брокерами в реальном времени.</p></div>
+            <div class="team-card reveal reveal-delay-2"><h3>Safety</h3><p data-i18n="team.3.p">Compliance, работа с FMCSA, подготовка к аудитам.</p></div>
+            <div class="team-card reveal reveal-delay-3"><h3>ELD</h3><p data-i18n="team.4.p">Контроль логов, HOS и электронных устройств.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="faq" id="faq">
+    <div class="container">
+        <h2 class="section-title reveal" data-i18n="faq.title">Частые <span class="accent">вопросы</span></h2>
+        <div class="faq-list">
+            <div class="faq-item reveal"><div class="faq-question"><span data-i18n="faq.q1">Сколько стоят ваши услуги?</span><span class="faq-toggle">+</span></div><div class="faq-answer"><p data-i18n="faq.a1">Мы работаем по процентной модели от выручки рейса. Точный процент зависит от типа трака и объёма работы — обсуждается индивидуально.</p></div></div>
+            <div class="faq-item reveal reveal-delay-1"><div class="faq-question"><span data-i18n="faq.q2">Как быстро можно начать?</span><span class="faq-toggle">+</span></div><div class="faq-answer"><p data-i18n="faq.a2">От 24 до 48 часов с момента подписания договора. Первый груз обычно находим в течение первого рабочего дня.</p></div></div>
+            <div class="faq-item reveal reveal-delay-2"><div class="faq-question"><span data-i18n="faq.q3">Работаете ли с большими автопарками?</span><span class="faq-toggle">+</span></div><div class="faq-answer"><p data-i18n="faq.a3">Да. Под клиентов от 10 траков выделяем персонального менеджера и отдельную команду.</p></div></div>
+            <div class="faq-item reveal reveal-delay-3"><div class="faq-question"><span data-i18n="faq.q4">Какие брокеры у вас подключены?</span><span class="faq-toggle">+</span></div><div class="faq-answer"><p data-i18n="faq.a4">Прямые контракты с крупнейшими брокерами США. Также работаем с DAT, Truckstop и приватными load boards.</p></div></div>
+            <div class="faq-item reveal reveal-delay-4"><div class="faq-question"><span data-i18n="faq.q5">Что насчёт ELD и DOT-проверок?</span><span class="faq-toggle">+</span></div><div class="faq-answer"><p data-i18n="faq.a5">Ведём электронные логи, контролируем HOS, готовим к DOT-инспекциям. При проверке — подключаемся на месте и помогаем с документами.</p></div></div>
+        </div>
+    </div>
+</section>
+
+<section class="contact" id="contact">
+    <div class="container">
+        <h2 class="section-title reveal" data-i18n="contact.title">Связаться с нами</h2>
+        <p class="section-subtitle reveal reveal-delay-1" data-i18n="contact.sub">Оставьте заявку — перезвоним в течение часа.</p>
+        <div class="contact-wrap">
+            <div class="contact-info reveal reveal-left">
+                <h3 data-i18n="contact.info.t">Контакты</h3>
+                <p><strong data-i18n="contact.phone">Телефон:</strong> +1 (206) 251-5295</p>
+                <p><strong data-i18n="contact.email">Email:</strong> info@alfadispatch.com</p>
+                <p><strong data-i18n="contact.support">Поддержка:</strong> <span data-i18n="contact.support.val">24/7, без выходных</span></p>
+                <p style="margin-top: 24px;" data-i18n="contact.extra">Работаем со всеми штатами США. Говорим на русском, английском, кыргызском и узбекском.</p>
+            </div>
+            <form class="contact-form reveal reveal-right" id="contactForm">
+                <div class="form-group"><input type="text" data-i18n-ph="form.name" placeholder="Ваше имя" required></div>
+                <div class="form-group"><input type="tel" data-i18n-ph="form.phone" placeholder="Телефон" required></div>
+                <div class="form-group">
+                    <select required>
+                        <option value="" data-i18n="form.service">Выберите услугу</option>
+                        <option data-i18n="form.s1">Диспетчеризация</option>
+                        <option data-i18n="form.s2">ELD Compliance</option>
+                        <option data-i18n="form.s3">Safety &amp; Compliance</option>
+                        <option data-i18n="form.s4">Полный пакет</option>
+                    </select>
+                </div>
+                <div class="form-group"><textarea data-i18n-ph="form.msg" placeholder="Комментарий"></textarea></div>
+                <button type="submit" class="btn" data-i18n="form.submit">Отправить заявку</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="burst-section">
+    <div class="burst-wrap">
+        <canvas id="burst"></canvas>
+    </div>
+</section>
+
+<footer>
+    <div class="container" data-i18n="footer">© 2026 Alfa Dispatch. Практическая работа.</div>
+</footer>
+
+<script>
+/* ============ FAQ ============ */
+document.querySelectorAll('.faq-question').forEach(q => {
+    q.addEventListener('click', () => q.parentElement.classList.toggle('open'));
+});
+
+/* ============ i18n dictionary ============ */
+const T = {
+ru: {
+"nav.about":"О нас","nav.services":"Услуги","nav.process":"Как работаем","nav.team":"Команда","nav.faq":"FAQ","nav.contact":"Контакты",
+"hero.h1":"Диспетчерские услуги <span class=\"accent\">нового уровня</span> для грузоперевозок в США",
+"hero.sub":"Полное управление автопарком: поиск выгодных грузов, переговоры с брокерами, ELD и safety-compliance. Увеличиваем доход владельцев траков до 30%.",
+"btn.consult":"Получить консультацию","btn.services":"Наши услуги",
+"metric1":"активных траков","metric2":"доставленных грузов","metric3":"доставок вовремя","metric4":"поддержка",
+"about.title":"О нас",
+"about.p1":"Alfa Dispatch — это не просто диспетчерская служба, а комплексный операционный партнёр для owner-operators и автопарков. Мы берём на себя всю рутину: поиск высокооплачиваемых грузов, переговоры с брокерами, ELD-compliance и контроль безопасности.",
+"about.p2":"Вы фокусируетесь на дороге — мы на вашем бизнесе. За 2 года работы помогли 100+ водителям увеличить доход на 20–30% и выстроить стабильный поток рейсов без простоев.",
+"services.title":"Наши услуги","services.sub":"Полный цикл диспетчерского сопровождения и управления автопарком.",
+"srv1.t":"Диспетчеризация","srv1.p":"Поиск высокооплачиваемых грузов и построение эффективных маршрутов.",
+"srv2.t":"Трекинг и брокеры","srv2.p":"Отслеживание рейсов и коммуникация с брокерами от вашего имени.",
+"srv3.t":"ELD Compliance","srv3.p":"Ведение логов, контроль HOS и предотвращение нарушений DOT.",
+"srv4.t":"Safety","srv4.p":"Контроль безопасности, работа с FMCSA и сопровождение аудитов.",
+"cmp.title":"Почему с нами <span class=\"accent\">выгоднее</span>","cmp.sub":"Сравните работу самостоятельно и с Alfa Dispatch.",
+"cmp.bad.t":"Без диспетчера","cmp.bad.1":"Часы в поиске грузов вместо заработка","cmp.bad.2":"Низкий rate из-за слабой переговорной позиции","cmp.bad.3":"Простои между рейсами","cmp.bad.4":"Риски нарушений HOS и ELD","cmp.bad.5":"Бумажная работа и штрафы",
+"cmp.good.t":"С Alfa Dispatch","cmp.good.1":"Рост дохода до 30%","cmp.good.2":"Минимум простоев — всегда есть следующий груз","cmp.good.3":"Опытные переговорщики с брокерами","cmp.good.4":"Полный ELD- и safety-контроль","cmp.good.5":"24/7 поддержка в дороге",
+"proc.title":"Как мы <span class=\"accent\">работаем</span>","proc.sub":"Пять шагов до вашего первого груза. Переключайте стрелками или точками.",
+"proc.s1.t":"Консультация","proc.s1.p":"Обсуждаем ваш трак, опыт и цели по доходу. Показываем, как именно мы можем увеличить вашу выручку и за какой срок.",
+"proc.s2.t":"Договор","proc.s2.p":"Подписываем соглашение на выбранном тарифе и собираем документы: MC, DOT, COI, W-9. Всё оформляем удалённо за один день.",
+"proc.s3.t":"Настройка","proc.s3.p":"Подключаем ELD, настраиваем связь с брокерами и открываем доступ к load boards и прямым контрактам под ваш регион.",
+"proc.s4.t":"Поиск груза","proc.s4.p":"Находим выгодный рейс под ваш трак и маршрут. Ведём переговоры с брокерами и выбиваем максимальную ставку.",
+"proc.s5.t":"Закрытие сделки","proc.s5.p":"Сопровождаем от погрузки до выгрузки и финальной оплаты. Решаем любые вопросы с брокером — вы просто ведёте машину.",
+"stats.title":"В цифрах","stats.sub":"Результаты, которые получают наши клиенты.",
+"stat1":"миль пройдено в 2025","stat2":"успешных рейсов","stat3":"штатов покрытия","stat4":"средний рост дохода",
+"reviews.title":"Отзывы <span class=\"accent\">клиентов</span>","reviews.sub":"Что говорят водители и владельцы автопарков.",
+"rev1.t":"«За три месяца с Alfa Dispatch доход вырос примерно на 25%. Больше не трачу вечера на поиск грузов.»","rev1.r":"Owner-operator, Chicago",
+"rev2.t":"«Команда безопасности спасла от серьёзного штрафа при проверке DOT. Стоит каждого цента.»","rev2.r":"Fleet manager, 12 траков",
+"rev3.t":"«Общение на русском, реакция в течение минут. Реально 24/7 — проверено в 3 ночи посреди Техаса.»","rev3.r":"Owner-operator, Dallas",
+"team.title":"Наша <span class=\"accent\">команда</span>","team.sub":"Четыре специализированных отдела под вашу задачу.",
+"team.1.p":"Поиск грузов, переговоры с брокерами, планирование маршрутов.","team.2.p":"Трекинг рейсов и коммуникация с брокерами в реальном времени.","team.3.p":"Compliance, работа с FMCSA, подготовка к аудитам.","team.4.p":"Контроль логов, HOS и электронных устройств.",
+"faq.title":"Частые <span class=\"accent\">вопросы</span>",
+"faq.q1":"Сколько стоят ваши услуги?","faq.a1":"Мы работаем по процентной модели от выручки рейса. Точный процент зависит от типа трака и объёма работы — обсуждается индивидуально.",
+"faq.q2":"Как быстро можно начать?","faq.a2":"От 24 до 48 часов с момента подписания договора. Первый груз обычно находим в течение первого рабочего дня.",
+"faq.q3":"Работаете ли с большими автопарками?","faq.a3":"Да. Под клиентов от 10 траков выделяем персонального менеджера и отдельную команду.",
+"faq.q4":"Какие брокеры у вас подключены?","faq.a4":"Прямые контракты с крупнейшими брокерами США. Также работаем с DAT, Truckstop и приватными load boards.",
+"faq.q5":"Что насчёт ELD и DOT-проверок?","faq.a5":"Ведём электронные логи, контролируем HOS, готовим к DOT-инспекциям. При проверке — подключаемся на месте и помогаем с документами.",
+"contact.title":"Связаться с нами","contact.sub":"Оставьте заявку — перезвоним в течение часа.","contact.info.t":"Контакты",
+"contact.phone":"Телефон:","contact.email":"Email:","contact.support":"Поддержка:","contact.support.val":"24/7, без выходных",
+"contact.extra":"Работаем со всеми штатами США. Говорим на русском, английском, кыргызском и узбекском.",
+"form.name":"Ваше имя","form.phone":"Телефон","form.service":"Выберите услугу","form.s1":"Диспетчеризация","form.s2":"ELD Compliance","form.s3":"Safety & Compliance","form.s4":"Полный пакет",
+"form.msg":"Комментарий","form.submit":"Отправить заявку","form.alert":"Спасибо! Мы свяжемся с вами в течение часа.",
+"footer":"© 2026 Alfa Dispatch. Практическая работа."
+},
+en: {
+"nav.about":"About","nav.services":"Services","nav.process":"How we work","nav.team":"Team","nav.faq":"FAQ","nav.contact":"Contact",
+"hero.h1":"<span class=\"accent\">Next-level</span> dispatch services for trucking in the USA",
+"hero.sub":"Full fleet management: finding profitable loads, broker negotiations, ELD and safety-compliance. We grow truck owners' income by up to 30%.",
+"btn.consult":"Get consultation","btn.services":"Our services",
+"metric1":"active trucks","metric2":"delivered loads","metric3":"on-time deliveries","metric4":"support",
+"about.title":"About us",
+"about.p1":"Alfa Dispatch is more than a dispatch service — we are a full operational partner for owner-operators and fleets. We handle the routine: finding high-paying loads, broker negotiations, ELD compliance and safety oversight.",
+"about.p2":"You focus on the road — we focus on your business. In 2 years we helped 100+ drivers grow income by 20–30% and build a steady stream of loads without downtime.",
+"services.title":"Our services","services.sub":"Full-cycle dispatch support and fleet management.",
+"srv1.t":"Dispatch","srv1.p":"Finding high-paying loads and building efficient routes.",
+"srv2.t":"Tracking & brokers","srv2.p":"Trip tracking and broker communication on your behalf.",
+"srv3.t":"ELD Compliance","srv3.p":"Log management, HOS control and DOT violation prevention.",
+"srv4.t":"Safety","srv4.p":"Safety oversight, FMCSA work and audit support.",
+"cmp.title":"Why you earn <span class=\"accent\">more</span> with us","cmp.sub":"Compare solo work vs. working with Alfa Dispatch.",
+"cmp.bad.t":"Without dispatcher","cmp.bad.1":"Hours hunting loads instead of earning","cmp.bad.2":"Low rates from weak negotiation","cmp.bad.3":"Downtime between trips","cmp.bad.4":"Risk of HOS and ELD violations","cmp.bad.5":"Paperwork and fines",
+"cmp.good.t":"With Alfa Dispatch","cmp.good.1":"Income growth up to 30%","cmp.good.2":"Minimum downtime — next load always ready","cmp.good.3":"Experienced broker negotiators","cmp.good.4":"Full ELD and safety control","cmp.good.5":"24/7 on-the-road support",
+"proc.title":"How we <span class=\"accent\">work</span>","proc.sub":"Five steps to your first load. Switch with arrows or dots.",
+"proc.s1.t":"Consultation","proc.s1.p":"We discuss your truck, experience and income goals. We show exactly how we can grow your revenue and in what timeframe.",
+"proc.s2.t":"Contract","proc.s2.p":"We sign the agreement for your tariff and collect documents: MC, DOT, COI, W-9. Everything processed remotely within a day.",
+"proc.s3.t":"Setup","proc.s3.p":"We connect ELD, set up broker communication and open access to load boards and direct contracts for your region.",
+"proc.s4.t":"Load search","proc.s4.p":"We find a profitable trip for your truck and lane. We negotiate with brokers and secure the best rate.",
+"proc.s5.t":"Closing","proc.s5.p":"We support from pickup through delivery and final payment. We handle any broker issues — you just drive.",
+"stats.title":"In numbers","stats.sub":"Results our clients achieve.",
+"stat1":"miles driven in 2025","stat2":"successful trips","stat3":"states covered","stat4":"average income growth",
+"reviews.title":"Client <span class=\"accent\">reviews</span>","reviews.sub":"What drivers and fleet owners say.",
+"rev1.t":"\"Three months with Alfa Dispatch and my income grew ~25%. I don't spend evenings hunting loads anymore.\"","rev1.r":"Owner-operator, Chicago",
+"rev2.t":"\"The safety team saved me from a serious DOT inspection fine. Worth every cent.\"","rev2.r":"Fleet manager, 12 trucks",
+"rev3.t":"\"Russian-speaking support, response in minutes. Really 24/7 — tested at 3 AM in the middle of Texas.\"","rev3.r":"Owner-operator, Dallas",
+"team.title":"Our <span class=\"accent\">team</span>","team.sub":"Four specialized departments for your tasks.",
+"team.1.p":"Load search, broker negotiations, route planning.","team.2.p":"Real-time trip tracking and broker communication.","team.3.p":"Compliance, FMCSA work, audit preparation.","team.4.p":"Log management, HOS and ELD devices.",
+"faq.title":"Frequent <span class=\"accent\">questions</span>",
+"faq.q1":"How much do your services cost?","faq.a1":"We work on a percentage model from trip revenue. Exact percentage depends on truck type and workload — discussed individually.",
+"faq.q2":"How fast can we start?","faq.a2":"24–48 hours from contract signing. The first load is usually found within the first working day.",
+"faq.q3":"Do you work with large fleets?","faq.a3":"Yes. For clients with 10+ trucks we assign a personal manager and a dedicated team.",
+"faq.q4":"Which brokers are you connected to?","faq.a4":"Direct contracts with major US brokers. We also work with DAT, Truckstop and private load boards.",
+"faq.q5":"What about ELD and DOT checks?","faq.a5":"We keep electronic logs, control HOS, prepare for DOT inspections. During checks we join on-site and help with documents.",
+"contact.title":"Contact us","contact.sub":"Leave a request — we'll call back within an hour.","contact.info.t":"Contacts",
+"contact.phone":"Phone:","contact.email":"Email:","contact.support":"Support:","contact.support.val":"24/7, no days off",
+"contact.extra":"We work across all US states. We speak Russian, English, Kyrgyz and Uzbek.",
+"form.name":"Your name","form.phone":"Phone","form.service":"Choose a service","form.s1":"Dispatch","form.s2":"ELD Compliance","form.s3":"Safety & Compliance","form.s4":"Full package",
+"form.msg":"Message","form.submit":"Send request","form.alert":"Thank you! We will contact you within an hour.",
+"footer":"© 2026 Alfa Dispatch. Practice project."
+},
+kg: {
+"nav.about":"Биз жөнүндө","nav.services":"Кызматтар","nav.process":"Иш тартиби","nav.team":"Команда","nav.faq":"FAQ","nav.contact":"Байланыш",
+"hero.h1":"АКШдагы жүк ташуулар үчүн <span class=\"accent\">жаңы деңгээлдеги</span> диспетчердик кызматтар",
+"hero.sub":"Автопаркты толук башкаруу: пайдалуу жүктөрдү издөө, брокерлер менен сүйлөшүүлөр, ELD жана safety-compliance. Трак ээлеринин кирешесин 30%га чейин көбөйтөбүз.",
+"btn.consult":"Кеңеш алуу","btn.services":"Биздин кызматтар",
+"metric1":"активдүү трактар","metric2":"жеткирилген жүктөр","metric3":"өз убагында жеткирүү","metric4":"колдоо",
+"about.title":"Биз жөнүндө",
+"about.p1":"Alfa Dispatch — бул жөн гана диспетчердик кызмат эмес, owner-operator жана автопарктар үчүн толук иштөө өнөктөшү. Бардык жумушту өзүбүзгө алабыз: жогорку акы төлөнгөн жүктөрдү издөө, брокерлер менен сүйлөшүүлөр, ELD-compliance жана коопсуздук көзөмөлү.",
+"about.p2":"Сиз жолго, биз бизнесиңизге көңүл бурабыз. 2 жылда 100+ айдоочуга кирешесин 20–30%га өстүрүүгө жана токтоосуз туруктуу рейстерди түзүүгө жардам бердик.",
+"services.title":"Биздин кызматтар","services.sub":"Диспетчердик коштоо жана автопаркты башкаруунун толук цикли.",
+"srv1.t":"Диспетчеризация","srv1.p":"Жогорку акы төлөнгөн жүктөрдү издөө жана натыйжалуу маршруттарды түзүү.",
+"srv2.t":"Трекинг жана брокерлер","srv2.p":"Рейстерди байкоо жана сиздин атыңыздан брокерлер менен байланыш.",
+"srv3.t":"ELD Compliance","srv3.p":"Логдорду жүргүзүү, HOS көзөмөлү жана DOT бузуулардын алдын алуу.",
+"srv4.t":"Safety","srv4.p":"Коопсуздукту көзөмөлдөө, FMCSA менен иш жана аудиттерди коштоо.",
+"cmp.title":"Эмне үчүн биз менен <span class=\"accent\">пайдалуу</span>","cmp.sub":"Өз алдынча иштөөнү жана Alfa Dispatch менен иштөөнү салыштырыңыз.",
+"cmp.bad.t":"Диспетчерсиз","cmp.bad.1":"Акча тапкан ордуна жүк издөөгө сааттар","cmp.bad.2":"Алсыз сүйлөшүүдөн төмөн rate","cmp.bad.3":"Рейстердин ортосундагы токтоолор","cmp.bad.4":"HOS жана ELD бузуу коркунучу","cmp.bad.5":"Кагаз иштер жана айыптар",
+"cmp.good.t":"Alfa Dispatch менен","cmp.good.1":"Киреше 30%га чейин өсөт","cmp.good.2":"Минималдуу токтоо — дайыма кийинки жүк бар","cmp.good.3":"Брокерлер менен тажрыйбалуу сүйлөшүүчүлөр","cmp.good.4":"Толук ELD жана safety көзөмөл","cmp.good.5":"24/7 жолдогу колдоо",
+"proc.title":"Биз кантип <span class=\"accent\">иштейбиз</span>","proc.sub":"Биринчи жүгүңүзгө чейин беш кадам. Жебелер же чекиттер менен которуңуз.",
+"proc.s1.t":"Кеңеш","proc.s1.p":"Сиздин трак, тажрыйба жана киреше максатын талкуулайбыз. Так кантип акчаңызды көбөйтөөрүбүздү көрсөтөбүз.",
+"proc.s2.t":"Келишим","proc.s2.p":"Тандалган тариф боюнча келишимге кол коюп, документтерди чогултабыз: MC, DOT, COI, W-9. Баарын бир күндө алыстан жасайбыз.",
+"proc.s3.t":"Орнотуу","proc.s3.p":"ELD кошобуз, брокерлер менен байланышты орнотобуз жана load board жана түз келишимдерге мүмкүнчүлүк ачабыз.",
+"proc.s4.t":"Жүк издөө","proc.s4.p":"Сиздин трак жана маршрут үчүн пайдалуу рейс табабыз. Брокерлер менен сүйлөшүп, эң жогорку ставканы алабыз.",
+"proc.s5.t":"Сделканы жабуу","proc.s5.p":"Жүктөөдөн түшүрүүгө жана акыркы төлөмгө чейин коштойбуз. Бардык маселелерди чечебиз — сиз жөн гана машинени айдайсыз.",
+"stats.title":"Сандарда","stats.sub":"Кардарларыбыздын жетишкендиктери.",
+"stat1":"2025-жылы өтүлгөн милдер","stat2":"ийгиликтүү рейстер","stat3":"штаттардын камтуусу","stat4":"орточо киреше өсүшү",
+"reviews.title":"Кардарлардын <span class=\"accent\">пикирлери</span>","reviews.sub":"Айдоочулар жана автопарк ээлери эмне дейт.",
+"rev1.t":"«Alfa Dispatch менен үч айда кирешем болжол менен 25%га өстү. Жүк издеп кечтерди коротпоюм.»","rev1.r":"Owner-operator, Chicago",
+"rev2.t":"«Коопсуздук командасы DOT текшерүүсүндө оор айыптан сактап калды. Ар бир центке арзыйт.»","rev2.r":"Fleet manager, 12 трак",
+"rev3.t":"«Орус тилинде баарлашуу, минуталарда жооп. Чындап 24/7 — Техастын ортосунда саат 3тө текшерилди.»","rev3.r":"Owner-operator, Dallas",
+"team.title":"Биздин <span class=\"accent\">команда</span>","team.sub":"Тапшырмаңыз боюнча төрт адистешкен бөлүм.",
+"team.1.p":"Жүк издөө, брокерлер менен сүйлөшүүлөр, маршруттарды пландоо.","team.2.p":"Реалдуу убакытта рейстерди байкоо жана брокерлер менен байланыш.","team.3.p":"Compliance, FMCSA менен иш, аудиттерге даярдык.","team.4.p":"Логдорду, HOS жана электрондук түзмөктөрдү көзөмөлдөө.",
+"faq.title":"Көп берилүүчү <span class=\"accent\">суроолор</span>",
+"faq.q1":"Кызматтарыңыз канча турат?","faq.a1":"Рейстин кирешесинен пайыздык модель боюнча иштейбиз. Так пайыз трактын түрүнө жана иштин көлөмүнө жараша — жеке талкууланат.",
+"faq.q2":"Канчалык тез баштаса болот?","faq.a2":"Келишимге кол койгондон 24–48 сааттан кийин. Биринчи жүк адатта биринчи жумушчу күндө табылат.",
+"faq.q3":"Чоң автопарктар менен иштейсиңерби?","faq.a3":"Ооба. 10+ трактан жогору кардарларга жеке менеджер жана өзүнчө команда беребиз.",
+"faq.q4":"Кайсы брокерлер менен байланыштасыңар?","faq.a4":"АКШнын ири брокерлери менен түз келишимдер. DAT, Truckstop жана жеке load boardor менен да иштейбиз.",
+"faq.q5":"ELD жана DOT текшерүүлөр жөнүндө эмне айта аласыздар?","faq.a5":"Электрондук логдорду жүргүзөбүз, HOSту көзөмөлдөйбүз, DOT инспекцияларына даярдайбыз. Текшерүүдө жерге кошулуп, документтер менен жардам беребиз.",
+"contact.title":"Биз менен байланышыңыз","contact.sub":"Арыз калтырыңыз — бир сааттын ичинде чалабыз.","contact.info.t":"Байланыш",
+"contact.phone":"Телефон:","contact.email":"Email:","contact.support":"Колдоо:","contact.support.val":"24/7, дем алыш күнсүз",
+"contact.extra":"АКШнын бардык штаттары менен иштейбиз. Орус, англис, кыргыз жана өзбек тилдеринде сүйлөйбүз.",
+"form.name":"Атыңыз","form.phone":"Телефон","form.service":"Кызматты тандаңыз","form.s1":"Диспетчеризация","form.s2":"ELD Compliance","form.s3":"Safety & Compliance","form.s4":"Толук пакет",
+"form.msg":"Комментарий","form.submit":"Арыз жөнөтүү","form.alert":"Рахмат! Бир сааттын ичинде сиз менен байланышабыз.",
+"footer":"© 2026 Alfa Dispatch. Практикалык иш."
+},
+uz: {
+"nav.about":"Biz haqimizda","nav.services":"Xizmatlar","nav.process":"Ishlash tartibi","nav.team":"Jamoa","nav.faq":"FAQ","nav.contact":"Aloqa",
+"hero.h1":"AQShdagi yuk tashishlar uchun <span class=\"accent\">yangi darajadagi</span> dispetcherlik xizmatlari",
+"hero.sub":"Avtoparkni to'liq boshqarish: foydali yuklarni topish, brokerlar bilan muzokaralar, ELD va safety-compliance. Truck egalarining daromadini 30% gacha oshiramiz.",
+"btn.consult":"Konsultatsiya olish","btn.services":"Bizning xizmatlar",
+"metric1":"faol trucklar","metric2":"yetkazilgan yuklar","metric3":"o'z vaqtida yetkazish","metric4":"yordam",
+"about.title":"Biz haqimizda",
+"about.p1":"Alfa Dispatch — bu shunchaki dispetcherlik xizmati emas, owner-operator va avtoparklar uchun to'liq operatsion hamkor. Barcha ishni o'z zimmamizga olamiz: yuqori haqli yuklarni topish, brokerlar bilan muzokaralar, ELD-compliance va xavfsizlik nazorati.",
+"about.p2":"Siz yo'lga, biz biznesingizga e'tibor beramiz. 2 yilda 100+ haydovchiga daromadini 20–30% ga oshirishga va to'xtovsiz reyslar oqimini qurishga yordam berdik.",
+"services.title":"Bizning xizmatlar","services.sub":"Dispetcherlik hamrohligi va avtopark boshqaruvining to'liq tsikli.",
+"srv1.t":"Dispetcherlik","srv1.p":"Yuqori haqli yuklarni topish va samarali marshrutlar qurish.",
+"srv2.t":"Trekking va brokerlar","srv2.p":"Reyslar monitoringi va sizning nomingizdan brokerlar bilan muloqot.",
+"srv3.t":"ELD Compliance","srv3.p":"Loglarni yuritish, HOS nazorati va DOT buzishlarini oldini olish.",
+"srv4.t":"Safety","srv4.p":"Xavfsizlik nazorati, FMCSA bilan ish va auditlar hamrohligi.",
+"cmp.title":"Nima uchun biz bilan <span class=\"accent\">foydaliroq</span>","cmp.sub":"Mustaqil ishlashni va Alfa Dispatch bilan ishlashni solishtiring.",
+"cmp.bad.t":"Dispetchersiz","cmp.bad.1":"Daromad o'rniga yuk qidirishda soatlar","cmp.bad.2":"Zaif muzokaradan past rate","cmp.bad.3":"Reyslar orasidagi to'xtashlar","cmp.bad.4":"HOS va ELD buzish xavfi","cmp.bad.5":"Qog'oz ishlar va jarimalar",
+"cmp.good.t":"Alfa Dispatch bilan","cmp.good.1":"Daromad 30% gacha o'sish","cmp.good.2":"Minimal to'xtash — keyingi yuk har doim tayyor","cmp.good.3":"Brokerlar bilan tajribali muzokarachilar","cmp.good.4":"To'liq ELD va safety nazorati","cmp.good.5":"24/7 yo'ldagi yordam",
+"proc.title":"Qanday <span class=\"accent\">ishlaymiz</span>","proc.sub":"Birinchi yukingizgacha besh qadam. Strelkalar yoki nuqtalar bilan o'ting.",
+"proc.s1.t":"Konsultatsiya","proc.s1.p":"Sizning truck, tajriba va daromad maqsadlaringizni muhokama qilamiz. Daromadingizni qanday va qancha vaqt ichida oshirishimizni aniq ko'rsatamiz.",
+"proc.s2.t":"Shartnoma","proc.s2.p":"Tanlangan tarif bo'yicha shartnoma imzolaymiz va hujjatlarni yig'amiz: MC, DOT, COI, W-9. Hammasini bir kun ichida masofadan rasmiylashtiramiz.",
+"proc.s3.t":"Sozlash","proc.s3.p":"ELDni ulaymiz, brokerlar bilan aloqani sozlaymiz va load boardlarga hamda mintaqangiz uchun to'g'ridan-to'g'ri shartnomalarga kirish ochamiz.",
+"proc.s4.t":"Yuk qidirish","proc.s4.p":"Sizning truck va marshrut uchun foydali reysni topamiz. Brokerlar bilan muzokara qilib, eng yaxshi stavkani olamiz.",
+"proc.s5.t":"Bitimni yopish","proc.s5.p":"Yuklashdan tushirishgacha va yakuniy to'lovgacha hamrohlik qilamiz. Har qanday masalalarni hal qilamiz — siz shunchaki haydaysiz.",
+"stats.title":"Raqamlarda","stats.sub":"Mijozlarimiz erishadigan natijalar.",
+"stat1":"2025 yilda o'tilgan mil","stat2":"muvaffaqiyatli reyslar","stat3":"qamrovli shtatlar","stat4":"o'rtacha daromad o'sishi",
+"reviews.title":"Mijozlar <span class=\"accent\">fikri</span>","reviews.sub":"Haydovchilar va avtopark egalari nima deydi.",
+"rev1.t":"«Alfa Dispatch bilan uch oyda daromadim taxminan 25% ga oshdi. Yuk qidirish uchun kechalarni sarflamayman.»","rev1.r":"Owner-operator, Chicago",
+"rev2.t":"«Xavfsizlik jamoasi DOT tekshiruvida jiddiy jarimadan saqlab qoldi. Har bir tsentga arziydi.»","rev2.r":"Fleet manager, 12 truck",
+"rev3.t":"«Rus tilida muloqot, daqiqalarda javob. Haqiqatan 24/7 — Texasning o'rtasida tungi 3 da tekshirildi.»","rev3.r":"Owner-operator, Dallas",
+"team.title":"Bizning <span class=\"accent\">jamoamiz</span>","team.sub":"Vazifangiz uchun to'rtta maxsus bo'lim.",
+"team.1.p":"Yuk qidirish, brokerlar bilan muzokaralar, marshrutlarni rejalashtirish.","team.2.p":"Real vaqtda reyslar monitoringi va brokerlar bilan muloqot.","team.3.p":"Compliance, FMCSA bilan ish, auditlarga tayyorgarlik.","team.4.p":"Loglarni, HOS va elektron qurilmalarni nazorat qilish.",
+"faq.title":"Tez-tez so'raladigan <span class=\"accent\">savollar</span>",
+"faq.q1":"Xizmatlaringiz qancha turadi?","faq.a1":"Reys daromadidan foizli model bo'yicha ishlaymiz. Aniq foiz truck turiga va ish hajmiga bog'liq — individual muhokama qilinadi.",
+"faq.q2":"Qanchalik tez boshlasa bo'ladi?","faq.a2":"Shartnoma imzolanganidan 24–48 soatdan keyin. Birinchi yuk odatda birinchi ish kunida topiladi.",
+"faq.q3":"Katta avtoparklar bilan ishlaysizmi?","faq.a3":"Ha. 10+ truckli mijozlar uchun shaxsiy menejer va alohida jamoa ajratamiz.",
+"faq.q4":"Qaysi brokerlarga ulanganngiz?","faq.a4":"AQShning yirik brokerlari bilan to'g'ridan-to'g'ri shartnomalar. Shuningdek DAT, Truckstop va xususiy load boardlar bilan ishlaymiz.",
+"faq.q5":"ELD va DOT tekshiruvlari haqida nima?","faq.a5":"Elektron loglarni yuritamiz, HOSni nazorat qilamiz, DOT inspektsiyalariga tayyorlaymiz. Tekshiruv paytida joyda qo'shilamiz va hujjatlar bilan yordam beramiz.",
+"contact.title":"Biz bilan bog'laning","contact.sub":"Ariza qoldiring — bir soat ichida qo'ng'iroq qilamiz.","contact.info.t":"Aloqa",
+"contact.phone":"Telefon:","contact.email":"Email:","contact.support":"Yordam:","contact.support.val":"24/7, dam olish kunlarisiz",
+"contact.extra":"AQShning barcha shtatlari bilan ishlaymiz. Rus, ingliz, qirg'iz va o'zbek tillarida gaplashamiz.",
+"form.name":"Ismingiz","form.phone":"Telefon","form.service":"Xizmatni tanlang","form.s1":"Dispetcherlik","form.s2":"ELD Compliance","form.s3":"Safety & Compliance","form.s4":"To'liq paket",
+"form.msg":"Izoh","form.submit":"Arizani yuborish","form.alert":"Rahmat! Bir soat ichida siz bilan bog'lanamiz.",
+"footer":"© 2026 Alfa Dispatch. Amaliy ish."
+}
+};
+
+let currentLang = 'ru';
+function applyTranslation(lang) {
+    const d = T[lang]; if (!d) return;
+    currentLang = lang;
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        if (d[k] !== undefined) el.innerHTML = d[k];
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+        const k = el.dataset.i18nPh;
+        if (d[k] !== undefined) el.placeholder = d[k];
+    });
+}
+document.querySelectorAll('.lang-switcher span').forEach(s => {
+    s.addEventListener('click', () => {
+        document.querySelectorAll('.lang-switcher span').forEach(x => x.classList.remove('active'));
+        s.classList.add('active');
+        applyTranslation(s.dataset.lang);
+    });
+});
+const cForm = document.getElementById('contactForm');
+if (cForm) cForm.addEventListener('submit', e => {
+    e.preventDefault();
+    alert(T[currentLang]['form.alert'] || 'Спасибо!');
+});
+
+/* ============ Scroll reveal ============ */
+const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            revealObserver.unobserve(entry.target);
+        }
+    });
+}, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* ============ Process carousel ============ */
+(function() {
+    const section = document.getElementById('process');
+    if (!section) return;
+    const steps = section.querySelectorAll('.process-step');
+    const dots = section.querySelectorAll('.process-dots .dot');
+    const prevBtn = section.querySelector('.process-arrow.prev');
+    const nextBtn = section.querySelector('.process-arrow.next');
+    const progressBar = section.querySelector('.process-progress-bar');
+    const stage = section.querySelector('.process-stage');
+    if (!steps.length) return;
+
+    let current = 0;
+    let autoTimer = null;
+    const AUTO_DELAY = 5000;
+
+    function updateProgress() {
+        if (progressBar) progressBar.style.width = ((current + 1) / steps.length * 100) + '%';
+    }
+    function goTo(next) {
+        if (next === current) return;
+        const currentEl = steps[current];
+        const nextEl = steps[next];
+        currentEl.classList.remove('active');
+        currentEl.classList.add('leaving');
+        setTimeout(() => currentEl.classList.remove('leaving'), 900);
+        nextEl.classList.remove('leaving');
+        nextEl.classList.add('active');
+        dots[current].classList.remove('active');
+        dots[next].classList.add('active');
+        current = next;
+        updateProgress();
+    }
+    function next() { goTo((current + 1) % steps.length); resetAuto(); }
+    function prev() { goTo((current - 1 + steps.length) % steps.length); resetAuto(); }
+    function resetAuto() {
+        clearInterval(autoTimer);
+        autoTimer = setInterval(() => goTo((current + 1) % steps.length), AUTO_DELAY);
+    }
+    function stopAuto() { clearInterval(autoTimer); autoTimer = null; }
+
+    if (nextBtn) nextBtn.addEventListener('click', next);
+    if (prevBtn) prevBtn.addEventListener('click', prev);
+    dots.forEach((d, i) => d.addEventListener('click', () => { goTo(i); resetAuto(); }));
+
+    let touchStartX = null;
+    if (stage) {
+        stage.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+        stage.addEventListener('touchend', e => {
+            if (touchStartX === null) return;
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            if (Math.abs(dx) > 40) (dx < 0 ? next : prev)();
+            touchStartX = null;
+        });
+    }
+
+    const visObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) resetAuto();
+            else stopAuto();
+        });
+    }, { threshold: 0.3 });
+    visObserver.observe(section);
+    updateProgress();
+})();
+
+/* ============ Scroll position tracker ============ */
+let scrollY = window.scrollY || 0;
+window.addEventListener('scroll', () => { scrollY = window.scrollY || 0; }, { passive: true });
+
+/* ============ Digital globe ============ */
+(function() {
+    const canvas = document.getElementById('globe');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const DPR = Math.min(window.devicePixelRatio || 1, 2);
+    const DEG = Math.PI / 180;
+
+    function resize() {
+        canvas.width = Math.max(1, canvas.offsetWidth * DPR);
+        canvas.height = Math.max(1, canvas.offsetHeight * DPR);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const LAND = [
+        [[-168,65],[-162,70],[-156,71],[-145,70],[-141,69],[-133,69],[-125,70],[-115,73],[-105,75],[-95,81],[-80,83],[-62,82],[-56,78],[-56,60],[-64,54],[-60,48],[-66,45],[-70,43],[-74,40],[-76,36],[-81,31],[-80,25],[-83,25],[-88,30],[-95,29],[-97,26],[-99,22],[-106,23],[-110,23],[-115,28],[-117,32],[-120,34],[-123,38],[-124,42],[-124,48],[-128,53],[-135,58],[-145,60],[-160,59],[-168,65]],
+        [[-93,18],[-88,21],[-84,16],[-78,9],[-82,9],[-88,14],[-93,18]],
+        [[-80,12],[-72,12],[-62,11],[-54,6],[-50,1],[-45,-2],[-40,-5],[-36,-8],[-36,-14],[-40,-23],[-47,-25],[-55,-34],[-60,-39],[-65,-43],[-70,-50],[-72,-55],[-70,-55],[-68,-50],[-70,-42],[-71,-35],[-72,-26],[-76,-18],[-80,-7],[-81,-4],[-78,2],[-78,8],[-80,12]],
+        [[-55,60],[-40,63],[-28,66],[-20,71],[-18,78],[-22,83],[-38,82],[-52,80],[-60,72],[-58,65],[-55,60]],
+        [[-17,21],[-16,28],[-10,35],[-2,36],[8,37],[20,33],[30,32],[33,31],[35,30],[38,28],[43,25],[49,27],[53,23],[56,19],[52,12],[45,12],[43,12],[48,11],[50,5],[51,-5],[44,-10],[40,-5],[40,5],[42,11],[40,-10],[35,-23],[32,-29],[25,-34],[19,-34],[15,-30],[13,-22],[11,-17],[10,-8],[5,3],[-5,4],[-12,8],[-17,14],[-17,21]],
+        [[-10,38],[-9,44],[-5,44],[-2,44],[3,44],[7,45],[12,46],[17,48],[22,51],[27,54],[30,60],[35,65],[42,68],[50,69],[58,70],[60,68],[60,45],[50,45],[42,44],[36,42],[30,41],[22,40],[15,41],[10,41],[5,40],[0,40],[-5,38],[-10,38]],
+        [[60,70],[80,78],[105,78],[125,77],[145,76],[165,72],[180,70],[180,64],[170,63],[160,62],[150,60],[145,52],[143,47],[138,42],[130,40],[128,38],[126,35],[121,31],[121,25],[115,22],[110,20],[108,14],[105,10],[100,10],[97,15],[94,16],[93,21],[88,21],[82,22],[78,24],[75,30],[72,32],[68,36],[60,40],[55,42],[48,40],[45,40],[48,36],[55,30],[57,25],[60,20],[50,25],[45,36],[55,45],[60,60],[60,70]],
+        [[113,-22],[118,-20],[125,-15],[132,-12],[137,-14],[143,-14],[146,-19],[150,-24],[153,-28],[150,-35],[145,-38],[140,-37],[135,-34],[127,-33],[120,-34],[115,-33],[113,-26],[113,-22]],
+        [[-10,51],[-6,50],[-2,50],[1,51],[2,53],[2,56],[0,58],[-4,58],[-8,57],[-10,54],[-10,51]],
+        [[5,58],[12,55],[18,58],[25,65],[30,70],[22,70],[15,68],[10,63],[5,58]],
+        [[130,31],[134,33],[138,34],[140,36],[141,40],[142,44],[140,45],[138,42],[135,35],[131,33],[130,31]],
+        [[95,-4],[100,-3],[105,-6],[112,-8],[118,-9],[125,-9],[131,-8],[134,-4],[128,-1],[120,-1],[113,1],[108,0],[101,1],[96,3],[95,-4]],
+        [[131,-9],[140,-9],[146,-8],[150,-10],[145,-3],[137,-2],[131,-3],[131,-9]],
+        [[43,-13],[49,-15],[50,-22],[47,-25],[44,-25],[43,-20],[43,-13]],
+        [[166,-47],[174,-41],[178,-40],[177,-46],[170,-47],[166,-47]],
+        [[117,7],[122,6],[125,10],[126,17],[121,19],[117,11],[117,7]],
+        [[7,45],[12,46],[18,40],[15,38],[9,40],[7,45]]
+    ];
+
+    function pointInPolygon(lng, lat, poly) {
+        let inside = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+            const xi = poly[i][0], yi = poly[i][1];
+            const xj = poly[j][0], yj = poly[j][1];
+            if (((yi > lat) !== (yj > lat)) && (lng < (xj - xi) * (lat - yi) / (yj - yi) + xi)) inside = !inside;
+        }
+        return inside;
+    }
+    function isLand(lng, lat) {
+        for (let i = 0; i < LAND.length; i++) if (pointInPolygon(lng, lat, LAND[i])) return true;
+        return false;
+    }
+    function latLngToXYZ(lng, lat) {
+        const phi = lat * DEG, lam = lng * DEG;
+        return { x: Math.cos(phi) * Math.sin(lam), y: Math.sin(phi), z: Math.cos(phi) * Math.cos(lam) };
+    }
+
+    const landDots = [];
+    const N = 14000;
+    for (let i = 0; i < N; i++) {
+        const y = 1 - 2 * (i + 0.5) / N;
+        const r = Math.sqrt(1 - y * y);
+        const theta = i * Math.PI * (3 - Math.sqrt(5));
+        const x = r * Math.cos(theta);
+        const z = r * Math.sin(theta);
+        const lat = Math.asin(y) / DEG;
+        const lng = Math.atan2(x, z) / DEG;
+        if (isLand(lng, lat)) landDots.push({ x, y, z });
+    }
+
+    const C = {
+        nyc:[-74.0,40.7], la:[-118.2,34.0], chicago:[-87.6,41.8],
+        miami:[-80.2,25.8], seattle:[-122.3,47.6], houston:[-95.37,29.76],
+        london:[-0.13,51.5], paris:[2.35,48.85], moscow:[37.6,55.75],
+        tokyo:[139.7,35.7], beijing:[116.4,39.9], singapore:[103.8,1.35],
+        dubai:[55.3,25.2], sydney:[151.2,-33.9],
+        sao_paulo:[-46.6,-23.5], cape_town:[18.4,-33.9]
+    };
+    const routeDefs = [
+        ['nyc','la'], ['chicago','houston'], ['seattle','miami'],
+        ['nyc','london'], ['la','tokyo'], ['miami','sao_paulo'],
+        ['chicago','moscow'], ['dubai','paris'], ['sydney','singapore'],
+        ['tokyo','beijing'], ['cape_town','dubai'], ['london','dubai']
+    ];
+    const trucks = routeDefs.map((r, i) => {
+        const a = latLngToXYZ(C[r[0]][0], C[r[0]][1]);
+        const b = latLngToXYZ(C[r[1]][0], C[r[1]][1]);
+        const dot = Math.max(-1, Math.min(1, a.x * b.x + a.y * b.y + a.z * b.z));
+        return { a, b, omega: Math.acos(dot), progress: i / routeDefs.length, speed: 0.0011 + Math.random() * 0.0012 };
+    });
+
+    function slerp(a, b, omega, t) {
+        const sO = Math.sin(omega);
+        if (sO < 0.0001) return { x: a.x, y: a.y, z: a.z };
+        const sa = Math.sin((1 - t) * omega) / sO;
+        const sb = Math.sin(t * omega) / sO;
+        return { x: a.x * sa + b.x * sb, y: a.y * sa + b.y * sb, z: a.z * sa + b.z * sb };
+    }
+
+    const AXIS_TILT = 0.28;
+    const BASE_ROT = -1.4;
+    let frameTick = 0;
+
+    function rotY(p, c, s) { return { x: p.x * c - p.z * s, y: p.y, z: p.x * s + p.z * c }; }
+    function rotX(p, c, s) { return { x: p.x, y: p.y * c - p.z * s, z: p.y * s + p.z * c }; }
+
+    function draw() {
+        const rot = BASE_ROT + scrollY * 0.0022 + frameTick * 0.0003;
+        const cy = Math.cos(rot), sy = Math.sin(rot);
+        const cxT = Math.cos(AXIS_TILT), sxT = Math.sin(AXIS_TILT);
+        function transform(p) { const r1 = rotY(p, cy, sy); return rotX(r1, cxT, sxT); }
+
+        const w = canvas.width, h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        const radius = Math.min(w, h) * 0.42;
+        const cx = w / 2, cyPix = h / 2;
+
+        // Subtle sphere fill (single color alpha, no multi-color gradient)
+        ctx.beginPath();
+        ctx.arc(cx, cyPix, radius, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.7)';
+        ctx.fill();
+
+        // Land dots — solid pink with depth-based alpha/size
+        for (let i = 0; i < landDots.length; i++) {
+            const d = landDots[i];
+            const p = transform(d);
+            if (p.z < 0.05) continue;
+            const sx = cx + p.x * radius;
+            const sy_ = cyPix - p.y * radius;
+            const depth = p.z;
+            const size = (0.7 + depth * 1.5) * DPR;
+            const alpha = 0.4 + depth * 0.55;
+            ctx.fillStyle = 'rgba(255, 0, 92, ' + alpha + ')';
+            ctx.beginPath();
+            ctx.arc(sx, sy_, size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Sphere silhouette
+        ctx.beginPath();
+        ctx.arc(cx, cyPix, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.15)';
+        ctx.lineWidth = 1 * DPR;
+        ctx.stroke();
+
+        // Airplanes on routes
+        function drawAirplane(x, y, angle, scale, alpha) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            ctx.fillStyle = 'rgba(255, 0, 92, ' + alpha + ')';
+            const s = scale;
+            // Fuselage
+            ctx.beginPath();
+            ctx.moveTo(8 * s, 0);
+            ctx.lineTo(-5 * s, 1.3 * s);
+            ctx.lineTo(-7 * s, 1.3 * s);
+            ctx.lineTo(-7 * s, -1.3 * s);
+            ctx.lineTo(-5 * s, -1.3 * s);
+            ctx.closePath();
+            ctx.fill();
+            // Wings
+            ctx.beginPath();
+            ctx.moveTo(1 * s, 1 * s);
+            ctx.lineTo(-2 * s, 6 * s);
+            ctx.lineTo(-4 * s, 6 * s);
+            ctx.lineTo(-2 * s, 1 * s);
+            ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(1 * s, -1 * s);
+            ctx.lineTo(-2 * s, -6 * s);
+            ctx.lineTo(-4 * s, -6 * s);
+            ctx.lineTo(-2 * s, -1 * s);
+            ctx.closePath();
+            ctx.fill();
+            // Tail fins
+            ctx.beginPath();
+            ctx.moveTo(-5 * s, 1 * s);
+            ctx.lineTo(-7 * s, 3 * s);
+            ctx.lineTo(-8 * s, 3 * s);
+            ctx.lineTo(-6 * s, 1 * s);
+            ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(-5 * s, -1 * s);
+            ctx.lineTo(-7 * s, -3 * s);
+            ctx.lineTo(-8 * s, -3 * s);
+            ctx.lineTo(-6 * s, -1 * s);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        trucks.forEach(truck => {
+            truck.progress += truck.speed;
+            if (truck.progress > 1) truck.progress = 0;
+
+            // Route arc (light pink, dashed)
+            const SEGS = 48;
+            ctx.save();
+            ctx.setLineDash([3 * DPR, 5 * DPR]);
+            ctx.strokeStyle = 'rgba(255, 0, 92, 0.25)';
+            ctx.lineWidth = 1 * DPR;
+            ctx.beginPath();
+            let drawing = false;
+            for (let i = 0; i <= SEGS; i++) {
+                const t = i / SEGS;
+                const p0 = slerp(truck.a, truck.b, truck.omega, t);
+                const lift = 1 + Math.sin(t * Math.PI) * 0.14;
+                const p = transform({ x: p0.x * lift, y: p0.y * lift, z: p0.z * lift });
+                if (p.z < 0) { if (drawing) { ctx.stroke(); ctx.beginPath(); drawing = false; } continue; }
+                const sx = cx + p.x * radius;
+                const sy_ = cyPix - p.y * radius;
+                if (!drawing) { ctx.moveTo(sx, sy_); drawing = true; } else { ctx.lineTo(sx, sy_); }
+            }
+            if (drawing) ctx.stroke();
+            ctx.restore();
+
+            // Airplane at current progress
+            const delta = 0.004;
+            const p1 = slerp(truck.a, truck.b, truck.omega, truck.progress);
+            const prog2 = Math.min(0.9999, truck.progress + delta);
+            const p2 = slerp(truck.a, truck.b, truck.omega, prog2);
+            const lift1 = 1 + Math.sin(truck.progress * Math.PI) * 0.14;
+            const lift2 = 1 + Math.sin(prog2 * Math.PI) * 0.14;
+            const tp1 = transform({ x: p1.x * lift1, y: p1.y * lift1, z: p1.z * lift1 });
+            const tp2 = transform({ x: p2.x * lift2, y: p2.y * lift2, z: p2.z * lift2 });
+            if (tp1.z > 0) {
+                const sx1 = cx + tp1.x * radius;
+                const sy1 = cyPix - tp1.y * radius;
+                const sx2 = cx + tp2.x * radius;
+                const sy2 = cyPix - tp2.y * radius;
+                const angle = Math.atan2(sy2 - sy1, sx2 - sx1);
+                const depth = tp1.z;
+                const scale = (1.0 + depth * 0.5) * DPR;
+                const alpha = 0.55 + depth * 0.4;
+                drawAirplane(sx1, sy1, angle, scale, alpha);
+            }
+
+            // Endpoint markers (pink city dots)
+            [truck.a, truck.b].forEach(pt => {
+                const p = transform(pt);
+                if (p.z < 0) return;
+                const sx = cx + p.x * radius;
+                const sy_ = cyPix - p.y * radius;
+                ctx.fillStyle = '#FF005C';
+                ctx.beginPath(); ctx.arc(sx, sy_, 2.4 * DPR, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 0.8 * DPR;
+                ctx.stroke();
+            });
+        });
+
+        frameTick++;
+        requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+/* ============ Radial burst (final section, no labels) ============ */
+(function() {
+    const canvas = document.getElementById('burst');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const DPR = Math.min(window.devicePixelRatio || 1, 2);
+    const L = 300;
+    const lines = [];
+    for (let i = 0; i < L; i++) {
+        const angle = Math.PI + Math.PI * i / (L - 1);
+        lines.push({
+            angle,
+            baseLen: 200 + Math.random() * 320,
+            currentLen: 200 + Math.random() * 320,
+            phase: Math.random() * Math.PI * 2,
+            darkish: Math.random() < 0.35
+        });
+    }
+    let mouseX = null, mouseY = null;
+    function resize() { canvas.width = canvas.offsetWidth * DPR; canvas.height = canvas.offsetHeight * DPR; }
+    resize();
+    window.addEventListener('resize', resize);
+    canvas.addEventListener('mousemove', e => {
+        const rect = canvas.getBoundingClientRect();
+        mouseX = (e.clientX - rect.left) * DPR;
+        mouseY = (e.clientY - rect.top) * DPR;
+    });
+    canvas.addEventListener('mouseleave', () => { mouseX = null; mouseY = null; });
+
+    let t = 0;
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const cx = canvas.width / 2;
+        const cy = canvas.height;
+        const maxR = Math.hypot(canvas.width, canvas.height);
+
+        for (let i = 0; i < lines.length; i++) {
+            const l = lines[i];
+            let targetLen = l.baseLen + Math.sin(t * 0.02 + l.phase) * 30;
+            if (mouseX !== null) {
+                const mAngle = Math.atan2(mouseY - cy, mouseX - cx);
+                let diff = Math.abs(l.angle - mAngle);
+                if (diff > Math.PI) diff = Math.PI * 2 - diff;
+                const influence = Math.max(0, 1 - diff / 0.6);
+                const mDist = Math.hypot(mouseX - cx, mouseY - cy);
+                targetLen += influence * Math.min(mDist * 1.2, maxR * 0.75);
+            }
+            l.currentLen += (targetLen - l.currentLen) * 0.12;
+            const len = l.currentLen * DPR;
+            const x2 = cx + Math.cos(l.angle) * len;
+            const y2 = cy + Math.sin(l.angle) * len;
+
+            // Solid color (pink or dark) with alpha fade along length
+            const color = l.darkish ? [15, 23, 42] : [255, 0, 92];
+            const grad = ctx.createLinearGradient(cx, cy, x2, y2);
+            grad.addColorStop(0, 'rgba(' + color[0] + ',' + color[1] + ',' + color[2] + ', 0)');
+            grad.addColorStop(0.3, 'rgba(' + color[0] + ',' + color[1] + ',' + color[2] + ', 0.5)');
+            grad.addColorStop(1, 'rgba(' + color[0] + ',' + color[1] + ',' + color[2] + ', 0.85)');
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 1 * DPR;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.fillStyle = l.darkish ? 'rgba(15, 23, 42, 0.9)' : 'rgba(255, 0, 92, 0.9)';
+            ctx.beginPath();
+            ctx.arc(x2, y2, 2 * DPR, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        t++;
+        requestAnimationFrame(draw);
+    }
+    draw();
+})();
+</script>
+
+</body>
+</html>
